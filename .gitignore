@@ -1,0 +1,35 @@
+# IDE and local SDK configuration
+.idea/
+.vscode/
+*.iml
+.DS_Store
+local.properties
+
+# Gradle, Kotlin and Android build outputs
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.apks
+
+# Signing material and local credentials
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+signing.properties
+secrets.properties
+google-services.json
+
+# Project notes kept locally
+/*.md
+/[Ww]iki/
