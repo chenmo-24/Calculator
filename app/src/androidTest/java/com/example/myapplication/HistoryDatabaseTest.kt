@@ -39,4 +39,15 @@ class HistoryDatabaseTest {
         db.historyDao().clear()
         assertTrue(db.historyDao().observeAll().first().isEmpty())
     }
+    @Test fun deletesOnlyRequestedIds() = runBlocking {
+        val dao = db.historyDao()
+        repeat(4) { value -> dao.insertAndTrim(HistoryEntry(expression = "$value", result = "$value")) }
+        val entries = dao.observeAll().first()
+
+        dao.deleteByIds(listOf(entries[1].id))
+        assertEquals(listOf("3", "1", "0"), dao.observeAll().first().map { it.result })
+
+        dao.deleteByIds(listOf(entries[0].id, entries[3].id))
+        assertEquals(listOf("1"), dao.observeAll().first().map { it.result })
+    }
 }

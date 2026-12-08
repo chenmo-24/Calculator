@@ -39,11 +39,13 @@ class CalculatorViewModel(application: Application, private val saved: SavedStat
         }
     }
 
-    fun clearHistory() {
+    fun deleteHistory(ids: List<Long>?, onError: () -> Unit) {
         viewModelScope.launch {
-            try { dao.clear() }
+            try {
+                if (ids == null) dao.clear() else dao.deleteByIds(ids)
+            }
             catch (e: CancellationException) { throw e }
-            catch (_: Exception) { _state.update { it.copy(error = "历史清空失败，请重试") } }
+            catch (_: Exception) { onError() }
         }
     }
 }
