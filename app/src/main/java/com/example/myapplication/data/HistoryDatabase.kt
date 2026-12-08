@@ -24,6 +24,9 @@ interface HistoryDao {
 
     @Transaction suspend fun insertAndTrim(entry: HistoryEntry) { insert(entry); trim() }
 
+    @Query("DELETE FROM calculations WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
+
     @Query("DELETE FROM calculations") suspend fun clear()
 }
 

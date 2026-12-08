@@ -58,4 +58,29 @@ class CalculatorReducerTest {
     @Test fun expressionLengthLimit() {
         assertNotNull(edit("1+".repeat(128), CalculatorAction.Digit('3')).error)
     }
+    @Test fun pasteReplacesInputAndWaitsForEquals() {
+        val pasted = edit("42", CalculatorAction.Paste(" （２＋３） × ４ "))
+        assertEquals("(2+3)*4", pasted.expression)
+        assertFalse(pasted.evaluated)
+        assertEquals("20", reducer.reduce(pasted, CalculatorAction.Equals).result)
+    }
+    @Test fun invalidPasteKeepsCurrentInput() {
+        val pasted = edit("12+3", CalculatorAction.Paste("2 + xyz"))
+        assertEquals("12+3", pasted.expression)
+        assertNotNull(pasted.error)
+    }
+    @Test fun scientificFunctionCanWrapTheResult() {
+        val result = edit("40+41", CalculatorAction.Equals)
+        val wrapped = reducer.reduce(result, CalculatorAction.Function(ScientificFunction.SQRT))
+        assertEquals("sqrt(81)", wrapped.expression)
+        assertEquals("9", reducer.reduce(wrapped, CalculatorAction.Equals).result)
+    }
+    @Test fun exponentWithNegativeOperand() {
+        val result = keys(CalculatorAction.Digit('2'), CalculatorAction.Operator('^'),
+            CalculatorAction.ToggleSign, CalculatorAction.Digit('3'), CalculatorAction.Equals)
+        assertEquals("0.125", result.result)
+    }
+    @Test fun scientificFunctionTokenCanBeDeleted() {
+        assertEquals("2+", edit("2+sin(", CalculatorAction.Backspace).expression)
+    }
 }
